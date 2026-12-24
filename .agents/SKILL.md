@@ -1,18 +1,49 @@
 ---
-name: review-zero-trust
-description: Review thay đổi code và cấu hình của dự án Zero Trust (Compose, Keycloak, LDAP, Nginx, oauth2-proxy, NetBird, logging). Dùng khi được yêu cầu review, kiểm tra pull request, diff hoặc nhánh trước khi merge, kể cả khi người dùng chỉ nói "xem giúp thay đổi này". Cũng dùng khi tạo nhánh, viết commit, mở PR hoặc đặt tên biến, hàm, file trong dự án này.
+name: quy-trinh-zero-trust
+description: Quy trình viết code, sửa lỗi, review và dùng Git cho dự án Zero Trust. Dùng khi thêm tính năng, cấu hình dịch vụ, sửa lỗi, review PR hoặc diff, tạo nhánh, viết commit, đặt tên biến, hàm, file, kể cả yêu cầu ngắn như "làm phần này", "nó bị lỗi" hay "xem giúp thay đổi này".
 ---
 
-# Review dự án Zero Trust
+# Quy trình dự án Zero Trust
 
-## Cách làm
+## Phần A: Làm tính năng và sửa lỗi
+
+Người dùng có thể không đọc hết code, nên phải làm từng bước nhỏ và kiểm chứng được.
+
+### Trước khi viết
+
+1. Đọc `AGENTS.md`, mục quy ước bên dưới và tài liệu liên quan trong `docs/`.
+2. Kiểm tra nhánh hiện tại. Không code trên `main` hay `release/*`; tạo `feat/...` hoặc `bug-fix/...`.
+3. Nói ngắn gọn sẽ sửa file nào, làm gì, kiểm tra bằng cách nào. Chờ đồng ý nếu đụng tới phân quyền, xác thực, mạng, chứng chỉ hoặc dữ liệu.
+
+### Khi viết
+
+- Mỗi lần một thay đổi nhỏ; không sửa ngoài phạm vi.
+- Dùng đúng phiên bản đang khai báo trong repo. Không chắc tên biến hay tùy chọn thì tra tài liệu chính thức, không đoán.
+- Không thêm dịch vụ, thư viện mới khi chưa hỏi.
+
+### Khi gặp lỗi
+
+- Đọc log, nêu nguyên nhân dự đoán và bằng chứng trước khi sửa.
+- Không chữa lỗi bằng cách tắt TLS, tắt MFA, mở cổng ra host, dùng wildcard redirect URI, cấp quyền All hay chạy `privileged`.
+- Thử 2 lần vẫn lỗi thì dừng, tóm tắt những gì đã thử và hỏi lại.
+
+### Sau khi viết
+
+1. Chạy kiểm tra thật (`docker compose config --quiet`, xem log, thử người đúng quyền và trái quyền). Chưa chạy được thì nói rõ, không báo là xong.
+2. Giải thích bằng tiếng Việt dễ hiểu: đã đổi gì, vì sao, người dùng tự kiểm tra thế nào.
+3. Commit theo quy ước và soạn nội dung PR theo `.github/pull_request_template.md`. Chỉ đánh dấu mục đã thực sự làm.
+4. Hỏi trước khi push, xóa volume hoặc chạy lệnh không hoàn tác được.
+
+## Phần B: Review
+
+### Cách làm
 
 1. Đọc `AGENTS.md`, và `docs/phan-quyen.md` nếu có.
 2. Lấy phạm vi thay đổi: `git diff <nhánh-đích>...HEAD` (nhánh đích thường là `release/*`; hoặc diff/PR được chỉ định). Đọc thêm file liên quan khi diff chưa đủ ngữ cảnh.
 3. Kiểm tra theo danh sách dưới, chỉ với phần thay đổi có liên quan.
 4. Chỉ báo cáo, không tự sửa trừ khi được yêu cầu.
 
-## Danh sách kiểm tra
+### Danh sách kiểm tra
 
 **Bí mật**
 - Không có mật khẩu, token, client secret, khóa riêng, `.env` trong diff hay file export realm.
@@ -44,7 +75,19 @@ Cấu hình VPN truyền thống trong `tests/` được phép mở dải mạng
 **Quy ước**
 - Tên nhánh, commit, PR và cách đặt tên đúng các mục bên dưới.
 
-## Quy ước Git
+### Định dạng báo cáo
+
+Mỗi phát hiện ghi: mức độ, `file:dòng`, vấn đề, hậu quả, cách sửa.
+
+- **Chặn merge:** lộ secret, vượt quyền, đi vòng xác thực.
+- **Nên sửa:** cấu hình yếu, thiếu kiểm thử hoặc tài liệu.
+- **Góp ý:** dễ đọc, đặt tên.
+
+Kết thúc bằng kết luận (được merge hay chưa) và những phần chưa kiểm tra được. Không có vấn đề thì nói rõ, không bịa thêm.
+
+## Phần C: Quy ước
+
+### Quy ước Git
 
 | Nhánh | Tạo từ | Merge vào | Dùng cho |
 |---|---|---|---|
@@ -59,7 +102,7 @@ Cấu hình VPN truyền thống trong `tests/` được phép mở dải mạng
 - Mọi thay đổi vào `main` và `release/*` đều qua PR, cần ít nhất 1 người khác duyệt. Không push thẳng, không force push.
 - Chỉ mở PR `release/*` vào `main` khi đợt đó đã kiểm thử xong.
 
-## Quy ước commit
+### Quy ước commit
 
 Dạng `<loại>(<phạm vi>): <mô tả>`.
 
@@ -69,7 +112,7 @@ Dạng `<loại>(<phạm vi>): <mô tả>`.
 
 Ví dụ: `feat(identity): bật MFA bằng TOTP`
 
-## Đặt tên
+### Đặt tên
 
 | Đối tượng | Kiểu | Ví dụ |
 |---|---|---|
@@ -84,16 +127,6 @@ Ví dụ: `feat(identity): bật MFA bằng TOTP`
 - Tên bằng tiếng Anh, có nghĩa; hàm bắt đầu bằng động từ; biến đúng/sai bắt đầu bằng `is_`, `has_` (JavaScript: `is`, `has`).
 - Tên do công cụ quy định (`SKILL.md`, `README.md`, file test Python) giữ theo chuẩn của công cụ đó.
 
-## Mở PR
+### Mở PR
 
 Dùng mẫu `.github/pull_request_template.md`, tiêu đề theo quy ước commit.
-
-## Định dạng báo cáo
-
-Mỗi phát hiện ghi: mức độ, `file:dòng`, vấn đề, hậu quả, cách sửa.
-
-- **Chặn merge:** lộ secret, vượt quyền, đi vòng xác thực.
-- **Nên sửa:** cấu hình yếu, thiếu kiểm thử hoặc tài liệu.
-- **Góp ý:** dễ đọc, đặt tên.
-
-Kết thúc bằng kết luận (được merge hay chưa) và những phần chưa kiểm tra được. Không có vấn đề thì nói rõ, không bịa thêm.

@@ -73,6 +73,6 @@ docker compose logs -f <service>  # xem log
 - Đăng nhập và truy cập được ghi log.
 - Tài liệu được cập nhật; không có secret trong commit.
 
-## Review
+## Viết code và review
 
-Trước khi merge, review theo `.agents\SKILL.md`.
+Trước khi thêm tính năng, sửa lỗi hoặc review, đọc và làm theo `.agents\SKILL.md`.
