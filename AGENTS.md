@@ -43,7 +43,7 @@ Ngoại lệ duy nhất cho mục 5 là cấu hình VPN truyền thống dùng �
 
 ## Quy ước làm việc
 
-- Quy ước nhánh, commit, PR và đặt tên: xem `SKILL.md`, đọc trước khi tạo nhánh hoặc viết code.
+- Quy ước nhánh, commit, PR và đặt tên: xem `.agents\SKILL.md`, đọc trước khi tạo nhánh hoặc viết code.
 - Ghi phiên bản cụ thể cho image Docker, không dùng `latest`.
 - Sửa phân quyền thì cập nhật cả cấu hình, `docs/phan-quyen.md` và bài kiểm thử.
 
@@ -75,4 +75,4 @@ docker compose logs -f <service>  # xem log
 
 ## Viết code và review
 
-Trước khi thêm tính năng, sửa lỗi hoặc review, đọc và làm theo `SKILL.md`.
+Trước khi thêm tính năng, sửa lỗi hoặc review, đọc và làm theo `.agents\SKILL.md`.
