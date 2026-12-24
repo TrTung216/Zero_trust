@@ -1,0 +1,56 @@
+# Environment & secrets (never commit real secrets; keep .env.example)
+.env
+.env.*
+!.env.example
+secrets/
+*.secret
+
+# Certificates, private keys & CA runtime state
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa
+id_ed25519
+infra/step-ca/secrets/
+infra/step-ca/db/
+
+# VPN / WireGuard client configs with private keys
+wg*.conf
+*.wg.conf
+
+# Runtime data, database files, backups & logs
+data/
+volumes/
+backups/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# Security test captures & temporary outputs
+*.pcap
+*.pcapng
+tests/results/tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Optional scripting environments (if used for tests/automation)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
