@@ -1,0 +1,319 @@
+{
+  "realm": "corp-internal",
+  "enabled": true,
+  "displayName": "Corp Internal Zero Trust",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "accessTokenLifespan": 300,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 900,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 5,
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "eventsListeners": ["jboss-logging"],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "webAuthnPolicyRpEntityName": "Corp Internal",
+  "webAuthnPolicyRpId": "corp.internal",
+  "webAuthnPolicySignatureAlgorithms": ["ES256", "RS256"],
+  "webAuthnPolicyAttestationConveyancePreference": "none",
+  "webAuthnPolicyAuthenticatorAttachment": "not specified",
+  "webAuthnPolicyRequireResidentKey": "not specified",
+  "webAuthnPolicyUserVerificationRequirement": "preferred",
+  "roles": {
+    "realm": [
+      { "name": "it-admin", "description": "IT Administrator" },
+      { "name": "developer", "description": "Software Developer" },
+      { "name": "operator", "description": "System Operator" },
+      { "name": "office-staff", "description": "Office Staff" },
+      { "name": "intern", "description": "Intern" }
+    ]
+  },
+  "groups": [
+    { "name": "it-admins", "path": "/it-admins", "realmRoles": ["it-admin"] },
+    { "name": "developers", "path": "/developers", "realmRoles": ["developer"] },
+    { "name": "operations", "path": "/operations", "realmRoles": ["operator"] },
+    { "name": "office", "path": "/office", "realmRoles": ["office-staff"] },
+    { "name": "interns", "path": "/interns", "realmRoles": ["intern"] }
+  ],
+  "defaultDefaultClientScopes": ["profile", "email", "roles", "groups"],
+  "clientScopes": [
+    {
+      "name": "groups",
+      "description": "OpenLDAP group membership",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "groups",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "roles",
+      "description": "Realm roles",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.storage.UserStorageProvider": [
+      {
+        "name": "openldap",
+        "providerId": "ldap",
+        "subComponents": {
+          "org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+            {
+              "name": "username",
+              "providerId": "user-attribute-ldap-mapper",
+              "config": {
+                "ldap.attribute": ["uid"],
+                "is.mandatory.in.ldap": ["true"],
+                "always.read.value.from.ldap": ["false"],
+                "read.only": ["true"],
+                "user.model.attribute": ["username"]
+              }
+            },
+            {
+              "name": "email",
+              "providerId": "user-attribute-ldap-mapper",
+              "config": {
+                "ldap.attribute": ["mail"],
+                "is.mandatory.in.ldap": ["false"],
+                "always.read.value.from.ldap": ["true"],
+                "read.only": ["true"],
+                "user.model.attribute": ["email"]
+              }
+            },
+            {
+              "name": "groups",
+              "providerId": "group-ldap-mapper",
+              "config": {
+                "groups.dn": ["ou=groups,dc=corp,dc=internal"],
+                "group.name.ldap.attribute": ["cn"],
+                "group.object.classes": ["groupOfNames"],
+                "preserve.group.inheritance": ["false"],
+                "membership.ldap.attribute": ["member"],
+                "membership.attribute.type": ["DN"],
+                "membership.user.ldap.attribute": ["uid"],
+                "mode": ["READ_ONLY"],
+                "user.roles.retrieve.strategy": ["LOAD_GROUPS_BY_MEMBER_ATTRIBUTE"],
+                "ignore.missing.groups": ["false"],
+                "drop.non.existing.groups.during.sync": ["true"]
+              }
+            }
+          ]
+        },
+        "config": {
+          "enabled": ["true"],
+          "priority": ["0"],
+          "editMode": ["READ_ONLY"],
+          "syncRegistrations": ["false"],
+          "vendor": ["other"],
+          "usernameLDAPAttribute": ["uid"],
+          "rdnLDAPAttribute": ["uid"],
+          "uuidLDAPAttribute": ["entryUUID"],
+          "userObjectClasses": ["inetOrgPerson"],
+          "connectionUrl": ["ldap://openldap:389"],
+          "usersDn": ["ou=users,dc=corp,dc=internal"],
+          "authType": ["simple"],
+          "bindDn": ["cn=readonly,dc=corp,dc=internal"],
+          "bindCredential": ["${LDAP_READONLY_USER_PASSWORD}"],
+          "searchScope": ["1"],
+          "useTruststoreSpi": ["ldapsOnly"],
+          "connectionPooling": ["true"],
+          "pagination": ["true"],
+          "importEnabled": ["true"],
+          "batchSizeForSync": ["100"],
+          "fullSyncPeriod": ["3600"],
+          "changedSyncPeriod": ["300"]
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "oauth2-proxy",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${OAUTH2_PROXY_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://auth.corp.internal/oauth2/callback",
+        "https://grafana.corp.internal/oauth2/callback",
+        "https://gitea.corp.internal/oauth2/callback"
+      ],
+      "webOrigins": ["https://auth.corp.internal", "https://grafana.corp.internal", "https://gitea.corp.internal"],
+      "attributes": {
+        "backchannel.logout.url": "https://auth.corp.internal/oauth2/sign_out",
+        "backchannel.logout.session.required": "true"
+      }
+    },
+    {
+      "clientId": "grafana",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${GRAFANA_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://grafana.corp.internal/login/generic_oauth"],
+      "webOrigins": ["https://grafana.corp.internal"],
+      "attributes": {
+        "backchannel.logout.url": "https://grafana.corp.internal/logout",
+        "backchannel.logout.session.required": "true"
+      }
+    },
+    {
+      "clientId": "gitea",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${GITEA_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://gitea.corp.internal/user/oauth2/keycloak/callback"],
+      "webOrigins": ["https://gitea.corp.internal"],
+      "attributes": {
+        "backchannel.logout.url": "https://gitea.corp.internal/user/logout",
+        "backchannel.logout.session.required": "true"
+      }
+    },
+    {
+      "clientId": "nextcloud",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${NEXTCLOUD_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://nextcloud.corp.internal/apps/oidc_login/oidc",
+        "https://nextcloud.corp.internal/apps/user_oidc/code"
+      ],
+      "webOrigins": ["https://nextcloud.corp.internal"],
+      "attributes": {
+        "backchannel.logout.url": "https://nextcloud.corp.internal/apps/user_oidc/backchannel-logout/keycloak",
+        "backchannel.logout.session.required": "true"
+      }
+    },
+    {
+      "clientId": "netbird",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "secret": "${NETBIRD_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://netbird.corp.internal/auth",
+        "https://netbird.corp.internal/silent-auth",
+        "http://localhost:53000"
+      ],
+      "webOrigins": ["https://netbird.corp.internal"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "requiredActions": [
+    { "alias": "CONFIGURE_TOTP", "name": "Configure OTP", "providerId": "CONFIGURE_TOTP", "enabled": true, "defaultAction": true, "priority": 10 },
+    { "alias": "webauthn-register", "name": "Webauthn Register", "providerId": "webauthn-register", "enabled": true, "defaultAction": false, "priority": 20 }
+  ],
+  "browserFlow": "browser-zero-trust-mfa",
+  "authenticationFlows": [
+    {
+      "alias": "browser-zero-trust-mfa",
+      "description": "Zero Trust browser flow: password + WebAuthn for it-admin, TOTP for others",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "auth-cookie", "requirement": "ALTERNATIVE", "priority": 10, "userSetupAllowed": false, "authenticatorFlow": false },
+        { "flowAlias": "zero-trust-forms", "requirement": "ALTERNATIVE", "priority": 20, "userSetupAllowed": false, "authenticatorFlow": true }
+      ]
+    },
+    {
+      "alias": "zero-trust-forms",
+      "description": "Username/password + conditional MFA",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "auth-username-password-form", "requirement": "REQUIRED", "priority": 10, "userSetupAllowed": false, "authenticatorFlow": false },
+        { "flowAlias": "zero-trust-admin-webauthn", "requirement": "CONDITIONAL", "priority": 20, "userSetupAllowed": false, "authenticatorFlow": true },
+        { "flowAlias": "zero-trust-user-totp", "requirement": "CONDITIONAL", "priority": 30, "userSetupAllowed": false, "authenticatorFlow": true }
+      ]
+    },
+    {
+      "alias": "zero-trust-admin-webauthn",
+      "description": "Require WebAuthn for it-admin",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "conditional-user-role", "authenticatorConfig": "is-it-admin", "requirement": "REQUIRED", "priority": 10, "userSetupAllowed": false, "authenticatorFlow": false },
+        { "authenticator": "webauthn-authenticator", "requirement": "REQUIRED", "priority": 20, "userSetupAllowed": false, "authenticatorFlow": false }
+      ]
+    },
+    {
+      "alias": "zero-trust-user-totp",
+      "description": "Require TOTP for non-admin users",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "conditional-user-role", "authenticatorConfig": "not-it-admin", "requirement": "REQUIRED", "priority": 10, "userSetupAllowed": false, "authenticatorFlow": false },
+        { "authenticator": "auth-otp-form", "requirement": "REQUIRED", "priority": 20, "userSetupAllowed": false, "authenticatorFlow": false }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    { "alias": "is-it-admin", "config": { "condUserRole": "it-admin", "negate": "false" } },
+    { "alias": "not-it-admin", "config": { "condUserRole": "it-admin", "negate": "true" } }
+  ]
+}
