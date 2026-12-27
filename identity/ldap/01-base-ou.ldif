@@ -1,0 +1,7 @@
+dn: ou=users,dc=corp,dc=internal
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=corp,dc=internal
+objectClass: organizationalUnit
+ou: groups
