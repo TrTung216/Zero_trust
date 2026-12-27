@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$repo_root"
+COMPOSE_FILE="identity/compose.identity.yml"
+DEV_FILE="identity/compose.dev.yml"
 
-compose_file="identity/compose.identity.yml"
-dev_file="identity/compose.dev.yml"
-env_file="identity/.env.example"
+[ -f "$COMPOSE_FILE" ]
+[ -f "$DEV_FILE" ]
+[ -f "identity/.env.example" ]
 
-docker compose -f "$compose_file" -f "$dev_file" --env-file "$env_file" config --quiet
+docker compose -f "$COMPOSE_FILE" -f "$DEV_FILE" --env-file identity/.env.example config --quiet
 
-if grep -qE ':latest([[:space:]]|$|")' "$compose_file"; then
-  echo "FAIL: found :latest tag in $compose_file" >&2
+if grep -qE 'image:.*:latest' "$COMPOSE_FILE"; then
+  echo "FAIL: :latest tag is forbidden" >&2
+  exit 1
+fi
+if grep -qE '^[[:space:]]*ports:' "$COMPOSE_FILE"; then
+  echo "FAIL: host ports are forbidden" >&2
   exit 1
 fi
 
-if grep -qE '^[[:space:]]*ports:' "$compose_file"; then
-  echo "FAIL: found ports: publishing in $compose_file" >&2
-  exit 1
-fi
-
-echo "PASS: compose config valid, no :latest tags, no ports: published"
+echo "PASS: compose config valid and secure"
