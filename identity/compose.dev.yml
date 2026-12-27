@@ -1,0 +1,7 @@
+networks:
+  edge:
+    external: false
+  identity:
+    external: false
+  data:
+    external: false
