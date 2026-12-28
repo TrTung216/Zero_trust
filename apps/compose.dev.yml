@@ -1,0 +1,6 @@
+# Standalone dev override for BuiHongVan (TV3) before TV1's infra/ creates external networks.
+networks:
+  apps:
+    external: false
+  data:
+    external: false
