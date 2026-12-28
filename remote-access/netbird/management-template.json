@@ -1,0 +1,91 @@
+{
+  "Stuns": [],
+  "TURNConfig": {
+    "Turns": [],
+    "CredentialsTTL": "12h",
+    "Secret": "",
+    "TimeBasedCredentials": false
+  },
+  "Relay": {
+    "Addresses": ["${NETBIRD_RELAY_ENDPOINT}"],
+    "CredentialsTTL": "24h",
+    "Secret": "${NETBIRD_RELAY_AUTH_SECRET}"
+  },
+  "Signal": {
+    "Proto": "${NETBIRD_SIGNAL_PROTOCOL}",
+    "URI": "${NETBIRD_DOMAIN}:443",
+    "Username": "",
+    "Password": null
+  },
+  "ReverseProxy": {
+    "TrustedHTTPProxies": [],
+    "TrustedHTTPProxiesCount": 0,
+    "TrustedPeers": [
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ]
+  },
+  "DisableDefaultPolicy": true,
+  "Datadir": "",
+  "DataStoreEncryptionKey": "${NETBIRD_DATASTORE_ENC_KEY}",
+  "StoreConfig": {
+    "Engine": "${NETBIRD_STORE_CONFIG_ENGINE}"
+  },
+  "HttpConfig": {
+    "Address": "0.0.0.0:${NETBIRD_MGMT_API_PORT}",
+    "AuthIssuer": "${NETBIRD_AUTH_AUTHORITY}",
+    "AuthAudience": "${NETBIRD_AUTH_AUDIENCE}",
+    "AuthKeysLocation": "${NETBIRD_AUTH_JWT_CERTS}",
+    "AuthUserIDClaim": "${NETBIRD_AUTH_USER_ID_CLAIM}",
+    "CertFile": "",
+    "CertKey": "",
+    "IdpSignKeyRefreshEnabled": true,
+    "OIDCConfigEndpoint": "${NETBIRD_AUTH_OIDC_CONFIGURATION_ENDPOINT}"
+  },
+  "IdpManagerConfig": {
+    "ManagerType": "none",
+    "ClientConfig": {
+      "Issuer": "${NETBIRD_AUTH_AUTHORITY}",
+      "TokenEndpoint": "${NETBIRD_AUTH_TOKEN_ENDPOINT}",
+      "ClientID": "${NETBIRD_AUTH_CLIENT_ID}",
+      "ClientSecret": "${NETBIRD_AUTH_CLIENT_SECRET}",
+      "GrantType": "client_credentials"
+    },
+    "ExtraConfig": {},
+    "Auth0ClientCredentials": null,
+    "AzureClientCredentials": null,
+    "KeycloakClientCredentials": null,
+    "ZitadelClientCredentials": null
+  },
+  "DeviceAuthorizationFlow": {
+    "Provider": "none",
+    "ProviderConfig": {
+      "Audience": "${NETBIRD_AUTH_AUDIENCE}",
+      "AuthorizationEndpoint": "",
+      "Domain": "",
+      "ClientID": "${NETBIRD_AUTH_CLIENT_ID}",
+      "ClientSecret": "",
+      "TokenEndpoint": "${NETBIRD_AUTH_TOKEN_ENDPOINT}",
+      "DeviceAuthEndpoint": "",
+      "Scope": "${NETBIRD_AUTH_SUPPORTED_SCOPES}",
+      "UseIDToken": true,
+      "RedirectURLs": null
+    }
+  },
+  "PKCEAuthorizationFlow": {
+    "ProviderConfig": {
+      "Audience": "${NETBIRD_AUTH_AUDIENCE}",
+      "ClientID": "${NETBIRD_AUTH_CLIENT_ID}",
+      "ClientSecret": "${NETBIRD_AUTH_CLIENT_SECRET}",
+      "Domain": "",
+      "AuthorizationEndpoint": "${NETBIRD_AUTH_AUTHORIZATION_ENDPOINT}",
+      "TokenEndpoint": "${NETBIRD_AUTH_TOKEN_ENDPOINT}",
+      "Scope": "${NETBIRD_AUTH_SUPPORTED_SCOPES}",
+      "RedirectURLs": ["${NETBIRD_AUTH_PKCE_REDIRECT_URL}"],
+      "UseIDToken": true,
+      "DisablePromptLogin": false,
+      "LoginFlag": 0
+    }
+  }
+}
