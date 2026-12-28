@@ -1,0 +1,44 @@
+dn: uid=admin01,ou=users,dc=corp,dc=internal
+objectClass: inetOrgPerson
+uid: admin01
+cn: Admin ZeroOne
+sn: Admin
+givenName: ZeroOne
+mail: admin01@corp.internal
+userPassword: LabUser@2026
+
+dn: uid=dev01,ou=users,dc=corp,dc=internal
+objectClass: inetOrgPerson
+uid: dev01
+cn: Developer ZeroOne
+sn: Developer
+givenName: ZeroOne
+mail: dev01@corp.internal
+userPassword: LabUser@2026
+
+dn: uid=ops01,ou=users,dc=corp,dc=internal
+objectClass: inetOrgPerson
+uid: ops01
+cn: Operator ZeroOne
+sn: Operator
+givenName: ZeroOne
+mail: ops01@corp.internal
+userPassword: LabUser@2026
+
+dn: uid=office01,ou=users,dc=corp,dc=internal
+objectClass: inetOrgPerson
+uid: office01
+cn: Office ZeroOne
+sn: Office
+givenName: ZeroOne
+mail: office01@corp.internal
+userPassword: LabUser@2026
+
+dn: uid=intern01,ou=users,dc=corp,dc=internal
+objectClass: inetOrgPerson
+uid: intern01
+cn: Intern ZeroOne
+sn: Intern
+givenName: ZeroOne
+mail: intern01@corp.internal
+userPassword: LabUser@2026

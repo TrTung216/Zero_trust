@@ -1,0 +1,8 @@
+# Standalone dev override for NguyenMinhDuc before TV1's infra/ creates external networks.
+networks:
+  edge:
+    external: false
+  identity:
+    external: false
+  data:
+    external: false

@@ -1,0 +1,24 @@
+dn: cn=it-admins,ou=groups,dc=corp,dc=internal
+objectClass: groupOfNames
+cn: it-admins
+member: uid=admin01,ou=users,dc=corp,dc=internal
+
+dn: cn=developers,ou=groups,dc=corp,dc=internal
+objectClass: groupOfNames
+cn: developers
+member: uid=dev01,ou=users,dc=corp,dc=internal
+
+dn: cn=operations,ou=groups,dc=corp,dc=internal
+objectClass: groupOfNames
+cn: operations
+member: uid=ops01,ou=users,dc=corp,dc=internal
+
+dn: cn=office,ou=groups,dc=corp,dc=internal
+objectClass: groupOfNames
+cn: office
+member: uid=office01,ou=users,dc=corp,dc=internal
+
+dn: cn=interns,ou=groups,dc=corp,dc=internal
+objectClass: groupOfNames
+cn: interns
+member: uid=intern01,ou=users,dc=corp,dc=internal
