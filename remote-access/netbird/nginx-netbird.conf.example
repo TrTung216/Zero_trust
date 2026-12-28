@@ -1,0 +1,109 @@
+# Nginx virtual host snippet for TV3/TV1 to integrate into proxy/
+# Requires TLS certificate issued by step-ca for netbird.corp.internal
+# All NetBird containers stay unexposed on the Docker 'edge' network.
+
+upstream netbird_dashboard {
+    server netbird-dashboard:80;
+}
+
+upstream netbird_signal {
+    server netbird-signal:10000;
+}
+
+upstream netbird_management {
+    server netbird-management:33073;
+}
+
+upstream netbird_relay {
+    server netbird-relay:33080;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name netbird.corp.internal;
+
+    ssl_certificate     /etc/nginx/certs/corp-internal.crt;
+    ssl_certificate_key /etc/nginx/certs/corp-internal.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    client_header_timeout 1d;
+    client_body_timeout   1d;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    # Signal gRPC
+    location /signalexchange.SignalExchange/ {
+        grpc_pass grpc://netbird_signal;
+        grpc_read_timeout 1d;
+        grpc_send_timeout 1d;
+        grpc_socket_keepalive on;
+    }
+
+    # Signal WebSocket proxy
+    location /ws-proxy/signal {
+        proxy_pass http://netbird_signal;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 1d;
+    }
+
+    # Relay WebSocket
+    location /relay {
+        proxy_pass http://netbird_relay;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 1d;
+    }
+
+    # Management gRPC
+    location /management.ManagementService/ {
+        grpc_pass grpc://netbird_management;
+        grpc_read_timeout 1d;
+        grpc_send_timeout 1d;
+        grpc_socket_keepalive on;
+    }
+
+    # Management WebSocket proxy
+    location /ws-proxy/management {
+        proxy_pass http://netbird_management;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 1d;
+    }
+
+    # Management REST API
+    location /api {
+        proxy_pass http://netbird_management;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # NetBird Dashboard SPA
+    location / {
+        proxy_pass http://netbird_dashboard;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
