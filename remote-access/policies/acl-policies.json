@@ -1,0 +1,134 @@
+{
+  "metadata": {
+    "source_of_truth": "docs/phan-quyen.md",
+    "default_policy": "deny",
+    "jwt_group_claim": "groups",
+    "notes": "Source groups come from Keycloak 'groups' claim (full.path=false). Destination groups are assigned to target VM peers via NetBird setup keys."
+  },
+  "groups": [
+    { "name": "it-admins", "kind": "user", "description": "Synced from Keycloak/LDAP group it-admins (role: it-admin)" },
+    { "name": "developers", "kind": "user", "description": "Synced from Keycloak/LDAP group developers (role: developer)" },
+    { "name": "operations", "kind": "user", "description": "Synced from Keycloak/LDAP group operations (role: operator)" },
+    { "name": "office", "kind": "user", "description": "Synced from Keycloak/LDAP group office (role: office-staff)" },
+    { "name": "interns", "kind": "user", "description": "Synced from Keycloak/LDAP group interns (role: intern) - no SSH/RDP access" },
+    { "name": "target-dev-server", "kind": "target", "description": "Target VM: dev-server (SSH TCP 22)" },
+    { "name": "target-prod-server", "kind": "target", "description": "Target VM: prod-server (SSH TCP 22)" },
+    { "name": "target-office-desktop", "kind": "target", "description": "Target VM: office-desktop (RDP TCP 3389)" }
+  ],
+  "policies": [
+    {
+      "name": "allow-it-admin-dev-ssh",
+      "description": "Allow it-admins SSH access to dev-server on TCP 22",
+      "enabled": true,
+      "source_posture_checks": [],
+      "rules": [
+        {
+          "name": "it-admins-to-dev-ssh",
+          "description": "it-admins -> target-dev-server (TCP 22)",
+          "enabled": true,
+          "action": "accept",
+          "bidirectional": false,
+          "protocol": "tcp",
+          "ports": ["22"],
+          "sources": ["it-admins"],
+          "destinations": ["target-dev-server"]
+        }
+      ]
+    },
+    {
+      "name": "allow-it-admin-prod-ssh",
+      "description": "Allow it-admins SSH access to prod-server on TCP 22",
+      "enabled": true,
+      "source_posture_checks": [],
+      "rules": [
+        {
+          "name": "it-admins-to-prod-ssh",
+          "description": "it-admins -> target-prod-server (TCP 22)",
+          "enabled": true,
+          "action": "accept",
+          "bidirectional": false,
+          "protocol": "tcp",
+          "ports": ["22"],
+          "sources": ["it-admins"],
+          "destinations": ["target-prod-server"]
+        }
+      ]
+    },
+    {
+      "name": "allow-it-admin-office-rdp",
+      "description": "Allow it-admins RDP access to office-desktop on TCP 3389",
+      "enabled": true,
+      "source_posture_checks": [],
+      "rules": [
+        {
+          "name": "it-admins-to-office-rdp",
+          "description": "it-admins -> target-office-desktop (TCP 3389)",
+          "enabled": true,
+          "action": "accept",
+          "bidirectional": false,
+          "protocol": "tcp",
+          "ports": ["3389"],
+          "sources": ["it-admins"],
+          "destinations": ["target-office-desktop"]
+        }
+      ]
+    },
+    {
+      "name": "allow-developers-dev-ssh",
+      "description": "Allow developers SSH access to dev-server on TCP 22",
+      "enabled": true,
+      "source_posture_checks": [],
+      "rules": [
+        {
+          "name": "developers-to-dev-ssh",
+          "description": "developers -> target-dev-server (TCP 22)",
+          "enabled": true,
+          "action": "accept",
+          "bidirectional": false,
+          "protocol": "tcp",
+          "ports": ["22"],
+          "sources": ["developers"],
+          "destinations": ["target-dev-server"]
+        }
+      ]
+    },
+    {
+      "name": "allow-operations-prod-ssh",
+      "description": "Allow operations SSH access to prod-server on TCP 22",
+      "enabled": true,
+      "source_posture_checks": [],
+      "rules": [
+        {
+          "name": "operations-to-prod-ssh",
+          "description": "operations -> target-prod-server (TCP 22)",
+          "enabled": true,
+          "action": "accept",
+          "bidirectional": false,
+          "protocol": "tcp",
+          "ports": ["22"],
+          "sources": ["operations"],
+          "destinations": ["target-prod-server"]
+        }
+      ]
+    },
+    {
+      "name": "allow-office-desktop-rdp",
+      "description": "Allow office staff RDP access to office-desktop on TCP 3389",
+      "enabled": true,
+      "source_posture_checks": [],
+      "rules": [
+        {
+          "name": "office-to-desktop-rdp",
+          "description": "office -> target-office-desktop (TCP 3389)",
+          "enabled": true,
+          "action": "accept",
+          "bidirectional": false,
+          "protocol": "tcp",
+          "ports": ["3389"],
+          "sources": ["office"],
+          "destinations": ["target-office-desktop"]
+        }
+      ]
+    }
+  ]
+}
