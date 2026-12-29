@@ -3,23 +3,25 @@
 
 ## Loại thay đổi
 - [ ] feat
-- [ ] bug-fix / hotfix
+- [ ] fix / bug-fix / hotfix
 - [ ] docs
-- [ ] khác
+- [ ] test
+- [ ] refactor / chore
 
 ## Phạm vi
 <!-- infra, identity, proxy, apps, remote-access, logging, tests, docs -->
 
 ## Cách kiểm thử
-<!-- Các bước đã làm và kết quả -->
+<!-- Các lệnh verify-*.sh / docker compose config --quiet / bước thực tế đã chạy và kết quả; ghi rõ phần chưa kiểm thử được -->
 
 ## Ảnh chụp / log (nếu có)
 <!-- Che mật khẩu, token, cookie -->
 
 ## Checklist
-- [ ] Đúng nhánh đích (`release/*`; chỉ release và hotfix vào `main`)
-- [ ] Tên nhánh, commit, biến, hàm đúng quy ước
-- [ ] Không có secret hay file `.env`
-- [ ] Đã tự kiểm thử
+- [ ] Đúng nhánh đích (`release/*`; chỉ `release/*` và `hotfix/*` vào `main`)
+- [ ] Tên nhánh, commit, biến, hàm, file đúng quy ước trong `CONTRIBUTING.md`
+- [ ] Không có secret, khóa riêng, `wg*.conf` hay file `.env`
+- [ ] Đã chạy script kiểm tra tĩnh (`verify-*.sh`) / `docker compose config --quiet` (nếu có sửa Compose)
+- [ ] Đã đối chiếu hợp đồng liên module (`infra/infra-contract.md`, `identity/keycloak/clients-contract.md`) nếu liên quan
 - [ ] Đã cập nhật tài liệu (nếu cần)
-- [ ] Đổi phân quyền thì đã cập nhật `docs/phan-quyen.md` và bài kiểm thử
+- [ ] Đổi phân quyền thì đã cập nhật `docs/phan-quyen.md` và `tests/test-plan.md`
