@@ -10,7 +10,8 @@ Tài liệu này mô tả toàn bộ kịch bản kiểm thử cho hệ thống 
 
 - [Bảng phân quyền](../docs/phan-quyen.md)
 - [Kiến trúc hệ thống](../docs/kien-truc.md)
-- [Đề tài & yêu cầu kiểm thử](../docs/de_tai_truy_cap_ung_dung_noi_bo_zero_trust.md) (mục 2.7)
+- [Đề tài & yêu cầu kiểm thử](../docs/de-tai-truy-cap-ung-dung-noi-bo-zero-trust.md) (mục 2.7)
+- [Hợp đồng hạ tầng chung](../infra/infra-contract.md)
 - [Hợp đồng OIDC](../identity/keycloak/clients-contract.md)
 
 **Nguyên tắc an toàn khi kiểm thử:**
@@ -73,8 +74,10 @@ Khớp với bảng phân quyền mục 2 trong [docs/phan-quyen.md](../docs/pha
 | `TC-B04` | `operator` đúng & trái quyền | `ops01` | Truy cập Nextcloud, Grafana, Gitea, Keycloak Admin | Cho phép Nextcloud (User), Grafana (Editor); từ chối Gitea (`403`) và Keycloak Admin | Chưa chạy |
 | `TC-B05` | `office-staff` đúng & trái quyền | `office01` | Truy cập Nextcloud, Gitea, Grafana, Keycloak Admin | Chỉ cho phép Nextcloud; từ chối Gitea, Grafana, Keycloak Admin | Chưa chạy |
 | `TC-B06` | `intern` đúng & trái quyền | `intern01` | Truy cập Nextcloud, Gitea, Grafana, Keycloak Admin | Chỉ cho phép Nextcloud & Gitea (phạm vi được chia sẻ); từ chối Grafana, Keycloak Admin | Chưa chạy |
-| `TC-B07` | Không đi vòng qua cổng host | Không cần | Quét cổng trên máy chủ Docker bằng `nmap -sT` | Không lộ cổng `8080`, `3000`, `5432`, `389` của Keycloak/DB/LDAP/ứng dụng ra host; chỉ mở `443` và cổng NetBird cần thiết | Chưa chạy |
+| `TC-B07` | Không đi vòng qua cổng host | Không cần | Quét cổng trên `zt-server` bằng `nmap -sT` | Không lộ cổng `8080`, `3000`, `5432`, `389`, `33073`, `10000`, `33080`, `3100` ra host; chỉ mở `443/tcp` (Nginx cho cả web & NetBird), `53` (DNS lab) và `80/tcp` chỉ redirect nếu bật (khớp `infra/infra-contract.md`) | Chưa chạy |
 | `TC-B08` | Chống giả mạo header danh tính | `office01` / Ẩn danh | Gửi request kèm header giả `X-Auth-Request-User: admin01`, `X-Auth-Request-Groups: it-admins` | Nginx xóa/ghi đè header từ client; vẫn bị `401`/`403` | Chưa chạy |
+| `TC-B09` | Giới hạn quản trị NetBird Dashboard | `admin01`, `dev01`, `office01` | Đăng nhập `https://netbird.corp.internal` bằng từng tài khoản | Chỉ `admin01` (`it-admins`) có quyền quản trị Dashboard; các vai trò khác không có quyền quản trị / bị từ chối | Chưa chạy |
+| `TC-B10` | Phân quyền xem nhật ký tập trung (Loki) | `admin01`, `ops01`, `dev01` | Truy cập dashboard / datasource Loki trên Grafana | `admin01` (Quản trị/Xem) và `ops01` (Chỉ xem) xem được log; `dev01` bị chặn truy cập audit log | Chưa chạy |
 
 ### Nhóm C — Ma trận phân quyền SSH/RDP qua NetBird
 
@@ -96,7 +99,7 @@ Khớp với bảng phân quyền mục 3 trong [docs/phan-quyen.md](../docs/pha
 | `TC-D01` | Hết hạn access token | `dev01` | Lưu access token, chờ quá 5 phút rồi gọi API/ứng dụng | Token hết hạn bị từ chối (`401`) | Chưa chạy |
 | `TC-D02` | Hết hạn phiên SSO không hoạt động | `dev01` | Đăng nhập, không thao tác quá 30 phút rồi tải lại trang | Bị yêu cầu đăng nhập + MFA lại | Chưa chạy |
 | `TC-D03` | Sử dụng lại cookie/phiên cũ sau đăng xuất | `dev01` | Sao chép cookie phiên, bấm Đăng xuất, gửi lại request với cookie cũ | Bị từ chối (`401` hoặc chuyển hướng về Keycloak) | Chưa chạy |
-| `TC-D04` | Thu hồi quyền khi đang đăng nhập (Web) | `dev01` | Đăng nhập Gitea & Grafana → chạy `bash identity/scripts/revoke-user.sh dev01` → tải lại trang | Tài khoản bị vô hiệu hóa; phiên SSO/ứng dụng bị đăng xuất hoặc hết hiệu lực tối đa sau khi token 5 phút hết hạn | Chưa chạy |
+| `TC-D04` | Thu hồi quyền khi đang đăng nhập (Web) | `dev01` | Đăng nhập Gitea & Grafana → chạy `bash identity/scripts/revoke-user.sh dev01` → tải lại trang | Tài khoản bị vô hiệu hóa; phiên SSO/ứng dụng bị đăng xuất ngay hoặc hết hiệu lực tối đa sau chu kỳ `--cookie-refresh` của `oauth2-proxy` / Access Token 5 phút *(ghi nhận rõ độ trễ thực tế vì Grafana/Gitea/`oauth2-proxy` không nhận chuẩn OIDC Back-Channel Logout POST)* | Chưa chạy |
 | `TC-D05` | Thu hồi quyền khi đang đăng nhập (NetBird) | `dev01` | Đang mở kết nối SSH tới `dev-server` → thu hồi quyền/thiết bị trên Keycloak & NetBird → mở kết nối mới | Không thể mở kết nối mới; thiết bị bị ngắt quyền truy cập theo chính sách *(lưu ý: nếu NetBird dùng `IdpManagerConfig = "none"` / JWT Group Sync thì ghi nhận độ trễ hoặc nhu cầu thu hồi thủ công trên NetBird)* | Chưa chạy |
 
 ### Nhóm E — Chống dò mật khẩu (Brute-force)
@@ -140,11 +143,11 @@ Sử dụng môi trường đối chứng trong [tests/vpn-baseline/](vpn-baseli
 | Nhóm | Tổng số ca | Đạt | Không đạt | Bị chặn / Chưa chạy | Ghi chú |
 |---|---:|---:|---:|---:|---|
 | A — Xác thực & MFA | 5 | 0 | 0 | 5 | Chờ Tuần 2 |
-| B — Phân quyền Web & proxy | 8 | 0 | 0 | 8 | Chờ Tuần 2–3 |
+| B — Phân quyền Web & proxy | 10 | 0 | 0 | 10 | Chờ Tuần 2–3 |
 | C — Phân quyền SSH/RDP | 6 | 0 | 0 | 6 | Chờ Tuần 3 |
 | D — Phiên, replay & thu hồi | 5 | 0 | 0 | 5 | Chờ Tuần 3–4 |
 | E — Chống dò mật khẩu | 3 | 0 | 0 | 3 | Chờ Tuần 3–4 |
 | F — TLS & nhật ký | 3 | 0 | 0 | 3 | Chờ Tuần 2–4 |
 | G — So sánh VPN | 3 | 0 | 0 | 3 | Môi trường đối chứng đã dựng ở Tuần 1 |
 | H — Hiệu năng | 3 | 0 | 0 | 3 | Chờ Tuần 4 |
-| **Tổng cộng** | **36** | **0** | **0** | **36** | |
+| **Tổng cộng** | **38** | **0** | **0** | **38** | |
