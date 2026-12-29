@@ -1,0 +1,42 @@
+name: Zero Trust Static Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "release/*"
+  push:
+    branches:
+      - main
+      - "release/*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Static & Compose Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check toolchain versions
+        run: |
+          docker --version
+          docker compose version
+          python3 --version
+
+      - name: Check tracked files for forbidden secrets or artifacts
+        run: |
+          set -euo pipefail
+          forbidden="$(git ls-files | grep -E '(^|/)\.env($|\.)|\.(key|pem|p12|pfx|jks|keystore|ppk|pcap|pcapng)$|(^|/)wg[^/]*\.conf$|\.wg\.conf$' | grep -vE '(^|/)\.env\.example$' || true)"
+          if [ -n "$forbidden" ]; then
+            echo "FAIL: forbidden secret/artifact files are tracked in Git:" >&2
+            echo "$forbidden" >&2
+            exit 1
+          fi
+          echo "PASS: no forbidden secret/artifact files tracked in Git"
+
+      - name: Run all module static verification scripts
+        run: bash tests/verify-all.sh

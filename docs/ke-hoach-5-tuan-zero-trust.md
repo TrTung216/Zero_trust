@@ -64,16 +64,16 @@ flowchart LR
 
 ## 7. Sản phẩm bàn giao
 
-| Sản phẩm | Phụ trách chính |
-|---|---|
-| Hệ thống chạy bằng Docker Compose trên máy ảo | TV1 (cả nhóm đóng góp) |
-| Sơ đồ kiến trúc và luồng xác thực | TV1 |
-| Bảng phân quyền người dùng, vai trò, ứng dụng | TV1 |
-| Tập tin cấu hình triển khai | TV2, TV3, TV4 |
-| Ít nhất 3 ứng dụng tích hợp SSO | TV3 |
-| Báo cáo kiểm thử và so sánh VPN | TV5 |
-| Hướng dẫn người dùng cuối | TV5 |
-| Tài liệu quản trị và vận hành | TV1, TV2, TV3, TV4 |
-| Video demo | TV1 |
+| Sản phẩm | Tài liệu / thư mục đích | Phụ trách chính |
+|---|---|---|
+| Hệ thống chạy bằng Docker Compose trên máy ảo | `compose.yml`, `infra/`, `identity/`, `proxy/`, `apps/`, `remote-access/`, `logging/` | TV1 (cả nhóm đóng góp) |
+| Sơ đồ kiến trúc và luồng xác thực | `docs/kien-truc.md`, `infra/infra-contract.md` | TV1 |
+| Bảng phân quyền người dùng, vai trò, ứng dụng và SOP | `docs/phan-quyen.md` | TV1 |
+| Tập tin cấu hình triển khai | `identity/`, `proxy/`, `apps/`, `remote-access/` | TV2, TV3, TV4 |
+| Ít nhất 3 ứng dụng tích hợp SSO | `proxy/`, `apps/` | TV3 |
+| Báo cáo kiểm thử và so sánh VPN | `docs/kiem-thu-va-so-sanh-vpn.md`, `tests/test-plan.md`, `tests/results/` | TV5 |
+| Hướng dẫn người dùng cuối | `docs/huong-dan-nguoi-dung.md` *(Tuần 5)* | TV5 |
+| Tài liệu quản trị và vận hành | `docs/quan-tri-ha-tang.md` *(TV1)*, `docs/quan-tri-dinh-danh.md` *(TV2)*, `docs/trien-khai-web.md` *(TV3)*, `docs/quan-tri-truy-cap-tu-xa.md` *(TV4)*, `docs/quan-tri-nhat-ky.md` *(TV5)* | TV1–TV5 |
+| Video demo | Liên kết / kịch bản demo trong báo cáo cuối kỳ | TV1 |
 
 *Kế hoạch giả định nhóm đã biết cơ bản về Linux và Docker.*

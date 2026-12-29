@@ -8,7 +8,7 @@ Phụ trách: **PhanVuThanhThu** (TV5).
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `tests/test-plan.md` | 36 ca kiểm thử (8 nhóm A–H) bám sát `docs/phan-quyen.md` và mục 2.7 đề tài |
+| `tests/test-plan.md` | 38 ca kiểm thử (8 nhóm A–H) bám sát `docs/phan-quyen.md` và mục 2.7 đề tài |
 | `tests/vpn-baseline/compose.vpn.yml` | Stack WireGuard đối chứng + mục tiêu giả lập `vpn-target-web` trên mạng `10.99.0.0/24` |
 | `tests/vpn-baseline/.env.example` | Biến môi trường mẫu (không chứa khóa riêng hay mật khẩu thật) |
 | `tests/vpn-baseline/README.md` | Hướng dẫn triển khai, lấy cấu hình peer và chạy kịch bản `TC-G01` |
