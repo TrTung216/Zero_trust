@@ -9,13 +9,16 @@ description: Chạy bộ kiểm tra tĩnh, kiểm tra cấu hình Docker Compose
 
 1. Xác định các module có thay đổi bằng `git status` và `git diff --name-only <nhánh-đích>...HEAD` (mặc định `<nhánh-đích>` là `release/v0.1` hoặc nhánh `release/*` hiện tại).
 2. Chạy script kiểm tra tương ứng với các module bị tác động (hoặc chạy toàn bộ nếu thay đổi trải rộng):
+   - **Infra (`infra/`):** `bash infra/tests/verify-infra.sh` *(khi TV1 bổ sung)* và `docker compose -f infra/compose.infra.yml --env-file infra/.env.example config --quiet`
    - **Identity (`identity/`):**
      - Kiểm tra tĩnh (không cần container đang chạy): `bash identity/tests/verify-compose.sh` và `bash identity/tests/verify-realm-template.sh`
      - Kiểm tra đầy đủ (khi stack đã chạy): `bash identity/tests/verify-identity.sh`
+   - **Proxy (`proxy/`):** `bash proxy/tests/verify-proxy.sh` *(khi TV3 bổ sung)*
    - **Apps (`apps/`):** `bash apps/tests/verify-apps.sh`
    - **Remote Access (`remote-access/`):** `bash remote-access/tests/verify-remote-access.sh`
+   - **Logging (`logging/`):** `bash logging/tests/verify-logging.sh` *(khi TV5 bổ sung)*
    - **Tests & VPN Baseline (`tests/`):** `bash tests/verify-tests.sh`
-   - **Infra / Proxy / Logging / Root Compose:** chạy `docker compose -f <file> --env-file <env-example> config --quiet` (nếu máy có cài Docker).
+   - **Root Compose (`compose.yml`, Tuần 2–3):** `docker compose --env-file .env.example config --quiet` (nếu máy có cài Docker).
 3. Kiểm tra an toàn Git và bí mật:
    - Đảm bảo `git status` không có file `.env`, `*.key`, `*.crt`, `*.pem`, `wg*.conf`, `*.pcap` chuẩn bị được commit.
    - Kiểm tra diff không chứa tag `:latest`, `curl -k`, `insecure_skip_verify`, `ssl_insecure_skip_verify`, hoặc secret cứng.

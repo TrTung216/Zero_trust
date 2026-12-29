@@ -19,8 +19,8 @@ description: Review thay đổi code, cấu hình và tài liệu của dự án
 - Nếu lộ secret: yêu cầu xoay/thay secret mới ngay, vì xóa file không xóa khỏi lịch sử Git. Không chép giá trị secret vào báo cáo.
 
 **Compose và mạng**
-- Ứng dụng, database, LDAP, Keycloak, NetBird không publish cổng ra host; toàn bộ web/NetBird đi qua Nginx `:443` trên mạng `edge` (đối chiếu `infra/infra-contract.md`).
-- Image có phiên bản cụ thể, không dùng `:latest`; không dùng `privileged: true` hoặc mount `docker.sock` khi không cần.
+- Ứng dụng, database, LDAP, Keycloak, NetBird, Loki không publish cổng ra host; toàn bộ web/NetBird đi qua Nginx `:443` trên mạng `edge` (đối chiếu `infra/infra-contract.md`).
+- Image có phiên bản cụ thể, không dùng `:latest`; không dùng `privileged: true`. Không mount `docker.sock` ngoại trừ riêng `grafana-alloy` ở chế độ chỉ đọc (`/var/run/docker.sock:ro` hoặc `/var/lib/docker/containers:ro`) nếu cần thu log Docker.
 - Ngoại lệ có chủ đích: stack đối chứng trong `tests/vpn-baseline/` được phép mở cả dải mạng `10.99.0.0/24`, publish cổng WireGuard UDP và dùng `cap_add: [NET_ADMIN, SYS_MODULE]` + `/lib/modules:ro`, nhưng tuyệt đối không nối vào mạng `edge`, `identity`, `apps`, `data`.
 
 **Định danh**

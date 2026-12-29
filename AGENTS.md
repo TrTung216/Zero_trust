@@ -98,7 +98,18 @@ docker compose logs -f <service>  # xem log
 - Đăng nhập và truy cập được ghi log, không lộ thông tin nhạy cảm.
 - Tài liệu được cập nhật đồng bộ; không có secret trong commit.
 
-## Review và Verify
+## Bộ Agent Skills của dự án
 
-- Review trước khi merge theo skill `.agents/skills/review-zero-trust/SKILL.md`.
-- Kiểm tra tĩnh trước khi mở PR theo skill `.agents/skills/verify-zero-trust/SKILL.md`.
+Toàn bộ quy trình thao tác cho AI đặt tại `.agents/skills/<tên-skill>/SKILL.md` (nạp theo nhu cầu), tách biệt với tài liệu đặc tả/hợp đồng trong `docs/`, `infra/`, `identity/` và `CONTRIBUTING.md`:
+
+| Skill | Đường dẫn | Khi nào dùng |
+|---|---|---|
+| `implement-zero-trust-module` | `.agents/skills/implement-zero-trust-module/SKILL.md` | Dựng hoặc tích hợp module (`infra/`, `proxy/`, `apps/` SSO, `logging/`, `compose.yml` gốc) đúng khuôn mẫu và hợp đồng |
+| `verify-zero-trust` | `.agents/skills/verify-zero-trust/SKILL.md` | Chạy bộ kiểm tra tĩnh (`verify-*.sh`), `docker compose config --quiet`, quét bí mật và kiểm tra đồng bộ tài liệu trước khi commit/mở PR |
+| `review-zero-trust` | `.agents/skills/review-zero-trust/SKILL.md` | Review PR, diff hoặc nhánh trước khi merge vào `release/*` hay `main` |
+| `run-security-tests` | `.agents/skills/run-security-tests/SKILL.md` | Chạy các ca kiểm thử CLI (`curl`, `openssl`, `nmap`, `k6`, quét log Loki), che dữ liệu nhạy cảm và xuất báo cáo vào `tests/results/` |
+
+## Ranh giới giao việc (AI vs Thành viên)
+
+- **Giao cho AI thực hiện:** soạn/cập nhật Compose, cấu hình Nginx/`oauth2-proxy`/Alloy/Loki, script render & `verify-*.sh`, chạy kiểm tra tĩnh, review bảo mật diff/PR, chạy ca kiểm thử CLI (khi có quyền truy cập lab) và đồng bộ tài liệu.
+- **Thành viên trực tiếp phụ trách:** tạo và giữ bí mật trong `.env`/chứng chỉ CA cục bộ, chốt lựa chọn thiết kế mở (`CoreDNS` vs `dnsmasq`, mở/tắt redirect `:80`, STUN/TURN), chạy nghiệm thu trên VM thật, thao tác trình duyệt cho WebAuthn/TOTP/SSO, và duyệt/merge PR.

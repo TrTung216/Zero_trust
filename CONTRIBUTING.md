@@ -57,3 +57,5 @@ Ví dụ:
    - `tests/`: `bash tests/verify-tests.sh`
 3. Nếu thay đổi phân quyền hoặc hợp đồng tích hợp, cập nhật đồng bộ [docs/phan-quyen.md](docs/phan-quyen.md), [tests/test-plan.md](tests/test-plan.md), [identity/keycloak/clients-contract.md](identity/keycloak/clients-contract.md) và [infra/infra-contract.md](infra/infra-contract.md) (tùy phạm vi ảnh hưởng).
 4. Mở PR bằng mẫu [.github/pull_request_template.md](.github/pull_request_template.md) với tiêu đề theo quy ước commit.
+
+> **Hỗ trợ bằng AI agent:** Repo đã cấu hình sẵn 4 skill chuẩn tại `.agents/skills/` (`implement-zero-trust-module`, `verify-zero-trust`, `review-zero-trust`, `run-security-tests`). Xem hướng dẫn sử dụng và ranh giới giao việc trong [AGENTS.md](AGENTS.md).
