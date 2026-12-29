@@ -67,14 +67,10 @@
 
 Hiện tại mỗi module có thể khởi chạy độc lập bằng file `compose.<module>.yml` kết hợp `compose.dev.yml` (xem hướng dẫn chi tiết trong từng tài liệu module ở mục trên). File `compose.yml` tổng ở thư mục gốc sẽ được TV1 bổ sung khi hoàn thiện `infra/` ở Tuần 2.
 
-Chạy kiểm tra tĩnh các module hiện có:
+Chạy toàn bộ kiểm tra tĩnh các module hiện có (tự động chạy trên GitHub Actions CI khi mở PR vào `release/*` hoặc `main`):
 
 ```bash
-bash identity/tests/verify-compose.sh
-bash identity/tests/verify-realm-template.sh
-bash apps/tests/verify-apps.sh
-bash remote-access/tests/verify-remote-access.sh
-bash tests/verify-tests.sh
+bash tests/verify-all.sh
 ```
 
 ## Lưu ý bảo mật

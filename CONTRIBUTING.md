@@ -50,11 +50,9 @@ Ví dụ:
 ## 4. Kiểm tra bắt buộc trước khi mở PR
 
 1. Không commit file `.env`, mật khẩu, token, client secret, private key, chứng chỉ sinh cục bộ (`*.key`, `*.crt`), file `wg*.conf` hay file bắt gói tin (`*.pcap`).
-2. Chạy kiểm tra cấu hình Docker Compose và script kiểm tra tĩnh của module bị thay đổi:
-   - `identity/`: `bash identity/tests/verify-compose.sh` và `bash identity/tests/verify-realm-template.sh` (hoặc `bash identity/tests/verify-identity.sh` khi đã dựng stack).
-   - `apps/`: `bash apps/tests/verify-apps.sh`
-   - `remote-access/`: `bash remote-access/tests/verify-remote-access.sh`
-   - `tests/`: `bash tests/verify-tests.sh`
+2. Chạy kiểm tra cấu hình Docker Compose và script kiểm tra tĩnh trước khi mở PR (CI `.github/workflows/verify.yml` cũng sẽ tự động chạy bộ kiểm tra này trên PR vào `release/*` và `main`):
+   - Chạy nhanh toàn bộ dự án: `bash tests/verify-all.sh`
+   - Hoặc chạy riêng từng module: `identity/tests/verify-identity.sh` (khi stack đã chạy), `apps/tests/verify-apps.sh`, `remote-access/tests/verify-remote-access.sh`, `tests/verify-tests.sh`.
 3. Nếu thay đổi phân quyền hoặc hợp đồng tích hợp, cập nhật đồng bộ [docs/phan-quyen.md](docs/phan-quyen.md), [tests/test-plan.md](tests/test-plan.md), [identity/keycloak/clients-contract.md](identity/keycloak/clients-contract.md) và [infra/infra-contract.md](infra/infra-contract.md) (tùy phạm vi ảnh hưởng).
 4. Mở PR bằng mẫu [.github/pull_request_template.md](.github/pull_request_template.md) với tiêu đề theo quy ước commit.
 

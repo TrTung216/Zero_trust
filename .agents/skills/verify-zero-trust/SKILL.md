@@ -8,7 +8,7 @@ description: Chạy bộ kiểm tra tĩnh, kiểm tra cấu hình Docker Compose
 ## Cách làm
 
 1. Xác định các module có thay đổi bằng `git status` và `git diff --name-only <nhánh-đích>...HEAD` (mặc định `<nhánh-đích>` là `release/v0.1` hoặc nhánh `release/*` hiện tại).
-2. Chạy script kiểm tra tương ứng với các module bị tác động (hoặc chạy toàn bộ nếu thay đổi trải rộng):
+2. Chạy nhanh toàn bộ kiểm tra tĩnh bằng `bash tests/verify-all.sh`, hoặc chạy riêng theo module bị tác động:
    - **Infra (`infra/`):** `bash infra/tests/verify-infra.sh` *(khi TV1 bổ sung)* và `docker compose -f infra/compose.infra.yml --env-file infra/.env.example config --quiet`
    - **Identity (`identity/`):**
      - Kiểm tra tĩnh (không cần container đang chạy): `bash identity/tests/verify-compose.sh` và `bash identity/tests/verify-realm-template.sh`

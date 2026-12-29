@@ -66,12 +66,8 @@ cp identity/.env.example identity/.env
 docker compose -f identity/compose.identity.yml -f identity/compose.dev.yml --env-file identity/.env config --quiet
 docker compose -f identity/compose.identity.yml -f identity/compose.dev.yml --env-file identity/.env up -d
 
-# Chạy kiểm tra tĩnh trước khi mở PR
-bash identity/tests/verify-compose.sh
-bash identity/tests/verify-realm-template.sh
-bash apps/tests/verify-apps.sh
-bash remote-access/tests/verify-remote-access.sh
-bash tests/verify-tests.sh
+# Chạy toàn bộ kiểm tra tĩnh bằng một lệnh trước khi mở PR
+bash tests/verify-all.sh
 ```
 
 ### Khi file Compose gốc được tạo ở thư mục repo (Tuần 2–3)
